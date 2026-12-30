@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "version": 2026123001,
+  "reviewed": "2026-12-30",
+  "authors": [
+    {
+      "id": "sam-altman",
+      "name": "Sam Altman",
+      "alias": "山姆·奥特曼 萨姆·阿尔特曼",
+      "role": "OpenAI · CEO",
+      "evidence": "https://forum.openai.com/public/videos/event-replay-sam-altman-on-building-the-future-of-ai-2026-04-06",
+      "sources": [
+        {
+          "kind": "blog",
+          "page": "https://blog.samaltman.com/",
+          "proof": "https://blog.samaltman.com/",
+          "feed": "https://blog.samaltman.com/posts.atom",
+          "title": "Sam Altman",
+          "pattern": "^/[a-z0-9-]+$",
+          "byline": "Sam Altman"
+        },
+        {
+          "kind": "x",
+          "page": "https://x.com/sama",
+          "proof": "https://x.com/sama/with_replies"
+        }
+      ]
+    },
+    {
+      "id": "dario-amodei",
+      "name": "Dario Amodei",
+      "alias": "达里奥·阿莫代伊 阿莫迪",
+      "role": "Anthropic · 联合创始人兼 CEO",
+      "evidence": "https://www.anthropic.com/company/leadership",
+      "sources": [
+        {
+          "kind": "essays",
+          "page": "https://darioamodei.com/",
+          "proof": "https://darioamodei.com/",
+          "feed": "https://darioamodei.com/sitemap.xml",
+          "pattern": "^/(essay|post)/[a-z0-9-]+$"
+        }
+      ]
+    },
+    {
+      "id": "thibault-sottiaux",
+      "name": "Tibo",
+      "alias": "Thibault Sottiaux 蒂博 蒂博·索蒂奥",
+      "role": "OpenAI · Codex 负责人",
+      "evidence": "https://forum.openai.com/public/events/codex-is-for-everyone-why-codex-matters-beyond-code-fa40puy7wi",
+      "sources": [
+        {
+          "kind": "x",
+          "page": "https://x.com/thsottiaux",
+          "proof": "https://x.com/thsottiaux/with_replies"
+        }
+      ]
+    },
+    {
+      "id": "geoffrey-hinton",
+      "name": "Geoffrey Hinton",
+      "alias": "Geoff Hinton 杰弗里·辛顿 杰弗里·欣顿 Hinton",
+      "role": "多伦多大学 · 神经网络研究",
+      "evidence": "https://www.cs.toronto.edu/~hinton/",
+      "sources": [
+        {
+          "kind": "x",
+          "page": "https://x.com/geoffreyhinton",
+          "proof": "https://www.diamandis.com/podcast/ray-kurzweil-geoff-hinton"
+        },
+        {
+          "kind": "site",
+          "page": "https://www.cs.toronto.edu/~hinton/",
+          "proof": "https://www.cs.toronto.edu/~hinton/"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison",
+      "name": "Simon Willison",
+      "alias": "西蒙·威利森 simonw Datasette",
+      "role": "Datasette · 开源开发者",
+      "evidence": "https://simonwillison.net/about/",
+      "sources": [
+        {
+          "kind": "mastodon",
+          "page": "https://fedi.simonwillison.net/@simon",
+          "proof": "https://simonwillison.net/about/",
+          "account": "109276369291252172",
+          "feed": "https://fedi.simonwillison.net/api/v1/accounts/109276369291252172/statuses?limit=40&exclude_replies=true&exclude_reblogs=true"
+        },
+        {
+          "kind": "blog",
+          "page": "https://simonwillison.net/",
+          "proof": "https://simonwillison.net/about/",
+          "feed": "https://simonwillison.net/atom/entries/",
+          "title": "Simon Willison's Weblog: Entries",
+          "pattern": "^/[0-9]{4}/[A-Za-z]+/[0-9]{1,2}/[a-zA-Z0-9-]+/?$"
+        },
+        {
+          "kind": "x",
+          "page": "https://x.com/simonw",
+          "proof": "https://simonwillison.net/about/"
+        }
+      ]
+    },
+    {
+      "id": "emily-bender",
+      "name": "Emily M. Bender",
+      "alias": "Emily Bender 艾米莉·本德 华盛顿大学 University of Washington NLP",
+      "role": "华盛顿大学 · 计算语言学教授",
+      "evidence": "https://faculty.washington.edu/ebender/",
+      "sources": [
+        {
+          "kind": "mastodon",
+          "page": "https://dair-community.social/@emilymbender",
+          "proof": "https://faculty.washington.edu/ebender/",
+          "account": "109286180660977457",
+          "feed": "https://dair-community.social/api/v1/accounts/109286180660977457/statuses?limit=40&exclude_replies=true&exclude_reblogs=true"
+        }
+      ]
+    },
+    {
+      "id": "werner-vogels",
+      "name": "Werner Vogels",
+      "alias": "沃纳·沃格尔 亚马逊 AWS Amazon Web Services",
+      "role": "Amazon · CTO",
+      "evidence": "https://www.aboutamazon.com/news/tag/werner-vogels",
+      "sources": [
+        {
+          "kind": "blog",
+          "page": "https://www.allthingsdistributed.com/",
+          "proof": "https://www.allthingsdistributed.com/about.html",
+          "feed": "https://www.allthingsdistributed.com/atom.xml",
+          "title": "All Things Distributed",
+          "pattern": "^/[0-9]{4}/[0-9]{2}/[a-zA-Z0-9-]+\\.html$",
+          "byline": "Dr. Werner Vogels"
+        }
+      ]
+    },
+    {
+      "id": "lilian-weng",
+      "name": "Lilian Weng",
+      "alias": "翁荔 Lilian Lil Log",
+      "role": "Lil’Log · 机器学习研究",
+      "evidence": "https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/",
+      "sources": [
+        {
+          "kind": "blog",
+          "page": "https://lilianweng.github.io/",
+          "proof": "https://lilianweng.github.io/",
+          "feed": "https://lilianweng.github.io/index.xml",
+          "title": "Lil'Log",
+          "pattern": "^/posts/[0-9]{4}-[a-zA-Z0-9-]+/?$"
+        }
+      ]
+    },
+    {
+      "id": "andrej-karpathy",
+      "name": "Andrej Karpathy",
+      "alias": "安德烈·卡帕西 卡尔帕西 特斯拉 Tesla",
+      "role": "OpenAI 联合创始成员 · AI 教育",
+      "evidence": "https://karpathy.ai/",
+      "sources": [
+        {
+          "kind": "blog",
+          "page": "https://karpathy.github.io/",
+          "proof": "https://karpathy.ai/",
+          "feed": "https://karpathy.github.io/feed.xml",
+          "title": "Andrej Karpathy blog",
+          "pattern": "^/[0-9]{4}/[0-9]{2}/[0-9]{2}/[a-zA-Z0-9-]+/?$"
+        },
+        {
+          "kind": "x",
+          "page": "https://x.com/karpathy",
+          "proof": "https://karpathy.ai/"
+        }
+      ]
+    },
+    {
+      "id": "sundar-pichai",
+      "name": "Sundar Pichai",
+      "alias": "桑达尔·皮查伊 谷歌 Alphabet",
+      "role": "Google · CEO",
+      "evidence": "https://blog.google/authors/sundar-pichai/",
+      "sources": [
+        {
+          "kind": "site",
+          "page": "https://blog.google/authors/sundar-pichai/",
+          "proof": "https://blog.google/authors/sundar-pichai/"
+        },
+        {
+          "kind": "x",
+          "page": "https://x.com/sundarpichai",
+          "proof": "https://x.com/sundarpichai/with_replies"
+        }
+      ]
+    },
+    {
+      "id": "demis-hassabis",
+      "name": "Demis Hassabis",
+      "alias": "德米斯·哈萨比斯 谷歌 DeepMind",
+      "role": "Google DeepMind · 联合创始人、主席",
+      "evidence": "https://blog.google/company-news/inside-google/message-ceo/next-chapter-ai-momentum/",
+      "sources": [
+        {
+          "kind": "site",
+          "page": "https://blog.google/authors/demis-hassabis/",
+          "proof": "https://blog.google/authors/demis-hassabis/"
+        }
+      ]
+    },
+    {
+      "id": "koray-kavukcuoglu",
+      "name": "Koray Kavukcuoglu",
+      "alias": "科雷 谷歌 DeepMind",
+      "role": "Google DeepMind · 高级副总裁",
+      "evidence": "https://blog.google/company-news/inside-google/message-ceo/next-chapter-ai-momentum/",
+      "sources": [
+        {
+          "kind": "site",
+          "page": "https://blog.google/authors/koray-kavukcuoglu/",
+          "proof": "https://blog.google/authors/koray-kavukcuoglu/"
+        },
+        {
+          "kind": "x",
+          "page": "https://x.com/koraykv",
+          "proof": "https://x.com/koraykv/with_replies"
+        }
+      ]
+    },
+    {
+      "id": "thomas-kurian",
+      "name": "Thomas Kurian",
+      "alias": "托马斯·库里安 谷歌云 GCP",
+      "role": "Google Cloud · CEO",
+      "evidence": "https://blog.google/intl/en-in/company-news/our-first-ai-hub-in-india-powered-by-a-15-billion-investment/",
+      "sources": [
+        {
+          "kind": "x",
+          "page": "https://x.com/ThomasOrTK",
+          "proof": "https://x.com/ThomasOrTK/with_replies"
+        }
+      ]
+    },
+    {
+      "id": "matt-garman",
+      "name": "Matt Garman",
+      "alias": "马特·加曼 亚马逊云科技 Amazon Web Services",
+      "role": "AWS · CEO",
+      "evidence": "https://www.aboutamazon.com/author/matt-garman",
+      "sources": [
+        {
+          "kind": "site",
+          "page": "https://www.aboutamazon.com/author/matt-garman",
+          "proof": "https://www.aboutamazon.com/author/matt-garman"
+        }
+      ]
+    },
+    {
+      "id": "satya-nadella",
+      "name": "Satya Nadella",
+      "alias": "萨提亚·纳德拉 萨蒂亚 微软 Azure",
+      "role": "Microsoft · 董事长兼 CEO",
+      "evidence": "https://news.microsoft.com/source/exec/satya-nadella/",
+      "sources": [
+        {
+          "kind": "site",
+          "page": "https://blogs.microsoft.com/blog/author/satyanadella/",
+          "proof": "https://blogs.microsoft.com/blog/author/satyanadella/"
+        }
+      ]
+    },
+    {
+      "id": "mark-russinovich",
+      "name": "Mark Russinovich",
+      "alias": "马克·鲁西诺维奇 微软",
+      "role": "Microsoft Azure · CTO",
+      "evidence": "https://azure.microsoft.com/en-us/blog/author/mark-russinovich/",
+      "sources": [
+        {
+          "kind": "blog",
+          "page": "https://azure.microsoft.com/en-us/blog/author/mark-russinovich/",
+          "proof": "https://azure.microsoft.com/en-us/blog/author/mark-russinovich/",
+          "feed": "https://azure.microsoft.com/en-us/blog/author/mark-russinovich/feed/",
+          "title": "Mark Russinovich | Microsoft Azure Blog | Microsoft Azure",
+          "pattern": "^/en-us/blog/[A-Za-z0-9-]+/?$",
+          "byline": "Mark Russinovich"
+        }
+      ]
+    },
+    {
+      "id": "mark-zuckerberg",
+      "name": "Mark Zuckerberg",
+      "alias": "马克·扎克伯格 脸书 Facebook",
+      "role": "Meta · 创始人兼 CEO",
+      "evidence": "https://about.fb.com/news/tag/mark-zuckerberg/",
+      "sources": [
+        {
+          "kind": "facebook",
+          "page": "https://www.facebook.com/zuck",
+          "proof": "https://investor.atmeta.com/investor-news/press-release-details/2020/Facebook-to-Participate-in-the-Morgan-Stanley-Technology-Media--Telecom-Conference/default.aspx"
+        }
+      ]
+    },
+    {
+      "id": "kai-fu-lee",
+      "name": "李开复",
+      "alias": "Kai-Fu Lee Kaifu Lee 李開復 零一万物",
+      "role": "创新工场 · 董事长兼 CEO",
+      "evidence": "https://www.sinovationventures.com/portfolio/items/kaifulee",
+      "sources": [
+        {
+          "kind": "weibo",
+          "page": "https://weibo.com/u/1197161814",
+          "proof": "https://blog.sina.cn/dpool/blog/s/blog_475b3d560102xzzw.html",
+          "account": "1197161814"
+        }
+      ]
+    },
+    {
+      "id": "fei-fei-li",
+      "name": "李飞飞",
+      "alias": "Fei-Fei Li Feifei Li 李飛飛 Stanford 斯坦福",
+      "role": "斯坦福大学 · 计算机视觉研究",
+      "evidence": "https://hai.stanford.edu/people/fei-fei-li",
+      "sources": [
+        {
+          "kind": "site",
+          "page": "https://hai.stanford.edu/people/fei-fei-li",
+          "proof": "https://hai.stanford.edu/people/fei-fei-li"
+        }
+      ]
+    },
+    {
+      "id": "jianlin-su",
+      "name": "苏剑林",
+      "alias": "Jianlin Su bojone 科学空间",
+      "role": "科学空间 · 语言模型研究",
+      "evidence": "https://www.kexue.fm/",
+      "sources": [
+        {
+          "kind": "site",
+          "page": "https://spaces.ac.cn/",
+          "proof": "https://spaces.ac.cn/feed"
+        }
+      ]
+    }
+  ]
+}

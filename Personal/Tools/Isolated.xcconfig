@@ -1,0 +1,2 @@
+// Use only with -xcconfig for test builds on a project-owned simulator.
+PRODUCT_BUNDLE_IDENTIFIER = app.shidu.peopleaudit.$(TARGET_NAME)
