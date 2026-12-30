@@ -6,6 +6,7 @@ struct AuthorResult: Codable {
     var attempted: Date?
     var success: Date?
     var retryAfter: Date?
+    var expires: Date?
     var problem: String?
     var note: String?
     var examined = 0
@@ -13,6 +14,7 @@ struct AuthorResult: Codable {
 
     func due(at date: Date, manual: Bool) -> Bool {
         if let retryAfter, date < retryAfter { return false }
+        if let expires { return date >= expires }
         guard !manual, let attempted, date >= attempted, Calendar.current.isDate(date, inSameDayAs: attempted) else { return true }
         return date.timeIntervalSince(attempted) >= (problem == nil ? 3600 : 600)
     }
@@ -24,6 +26,8 @@ struct AuthorPreferences: Codable {
     var hidden = Set<String>()
     var enabled = false
     var allowSocial = false
+    var allowMirror: Bool?
+    var mirrorRetry: Date?
     var results = [String:AuthorResult]()
 }
 
@@ -53,7 +57,12 @@ final class PeopleStore: ObservableObject {
     }
 
     var enabled: Bool { active && data.enabled && !damaged }
-    var channels: [AuthorChannel] { directory.channels.filter { !$0.source.kind.social || data.allowSocial } }
+    var mirrorEnabled: Bool { data.enabled && data.allowSocial && data.allowMirror == true }
+    private func selected(_ kind: AuthorPlatform) -> Bool {
+        kind == .mirror ? mirrorEnabled : !kind.social || data.allowSocial
+    }
+    var channels: [AuthorChannel] { directory.channels.filter { selected($0.source.kind) } }
+    var mirrorCount: Int { directory.channels.filter { $0.source.kind == .mirror }.count }
     var canRefresh: Bool { enabled && !channels.isEmpty }
     var failedCount: Int { channels.filter { data.results[$0.id]?.problem != nil }.count }
     var follows: [ReaderAuthor] { directory.authors.filter { data.followed.contains($0.id) } }
@@ -62,22 +71,34 @@ final class PeopleStore: ObservableObject {
             guard let state = data.results[channel.id], let success = state.success,
                   Date().timeIntervalSince(success) < (channel.source.kind.social ? 86400 : 7 * 86400)
             else { return [] }
-            return state.posts
+            return state.posts.filter { post in
+                post.platform != .mirror || Date().timeIntervalSince(post.mirrorInfo?.observed ?? .distantPast) < 86400
+            }
         }
-        return AuthorContent.unique(rows.filter { !data.blocked.contains($0.authorID) && !data.hidden.contains($0.id) })
+        // X status IDs are global. Suppress conflicting attributions even if one author is hidden.
+        var owners = [String:Set<String>]()
+        for post in rows where post.platform == .mirror || post.platform == .x {
+            owners[post.originalID, default: []].insert(post.authorID)
+        }
+        return AuthorContent.unique(rows.filter {
+            !data.blocked.contains($0.authorID) && !data.hidden.contains($0.id) &&
+            (![.mirror, .x].contains($0.platform) || owners[$0.originalID]?.count == 1)
+        })
     }
 
-    func canOpen(_ source: AuthorSource) -> Bool { enabled && (!source.kind.social || data.allowSocial) }
+    func canOpen(_ source: AuthorSource) -> Bool { enabled && selected(source.kind) }
     func connect(_ allowed: Bool) {
         if !allowed { cancel() }
         active = allowed
     }
 
-    func configure(articles: Bool, social: Bool) {
+    func configure(articles: Bool, social: Bool, mirror: Bool? = nil) {
         guard active || !articles else { return }
         cancel()
+        let previous = data.allowMirror == true
         data.enabled = articles
         data.allowSocial = articles && social
+        data.allowMirror = data.allowSocial && (mirror ?? previous)
         reconcile(at: .now)
         persist()
     }
@@ -106,13 +127,23 @@ final class PeopleStore: ObservableObject {
 
     // Never prune follow IDs, even if a publisher leaves and returns in another release.
     private func reconcile(at date: Date) {
-        let live = Dictionary(uniqueKeysWithValues: channels.map { ($0.id, $0.source) })
+        // Keep only the cooldown metadata if a mirror is turned off then re-enabled.
+        let live = Dictionary(uniqueKeysWithValues: directory.channels.filter {
+            selected($0.source.kind) || $0.source.kind == .mirror
+        }.map { ($0.id, $0.source) })
         data.results = data.results.filter { live[$0.key]?.binding == $0.value.binding }
         for key in Array(data.results.keys) {
-            guard let source = live[key], let success = data.results[key]?.success else { continue }
+            guard let source = live[key] else { continue }
+            if source.kind == .mirror && !mirrorEnabled {
+                data.results[key]?.posts = []
+                data.results[key]?.success = nil
+                continue
+            }
+            guard let success = data.results[key]?.success else { continue }
             let lifetime: TimeInterval = source.kind.social ? 86400 : 7 * 86400
             data.results[key]?.posts.removeAll {
-                date.timeIntervalSince(success) >= lifetime || $0.platform != source.kind ||
+                date.timeIntervalSince($0.mirrorInfo?.observed ?? success) >= lifetime || $0.platform != source.kind ||
+                (source.kind == .mirror && ($0.mirrorInfo == nil || !AuthorContent.safe($0.text))) ||
                 $0.authorID + "/" + $0.platform.rawValue != key || !source.accepts($0.link, externalID: $0.originalID)
             }
         }
@@ -144,9 +175,12 @@ final class PeopleStore: ObservableObject {
         guard canRefresh, !Task.isCancelled else { return false }
         if let job { return await job.value && !Task.isCancelled }
         reconcile(at: date)
-        let pending = channels.filter { data.results[$0.id]?.due(at: date, manual: manual) ?? true }
+        let pending = channels.filter {
+            if $0.source.kind == .mirror, let limit = data.mirrorRetry, limit > date { return false }
+            return data.results[$0.id]?.due(at: date, manual: manual) ?? true
+        }
         guard !pending.isEmpty else {
-            if manual { message = "已限流，请按来源提示稍后再试。" }
+            if manual { message = "尚在缓存或限流期，可在来源状态查看下次检查时间。" }
             return false
         }
         let token = revision
@@ -159,7 +193,9 @@ final class PeopleStore: ObservableObject {
             var completed = 0
             typealias Arrival = (AuthorChannel, Result<AuthorBatch,Error>)
             await withTaskGroup(of: Arrival.self) { group in
-                for channel in pending {
+                var mirrors = pending.filter { $0.source.kind == .mirror }.makeIterator()
+                var stopMirror = false
+                func submit(_ channel: AuthorChannel) {
                     group.addTask {
                         do {
                             try Task.checkCancellation()
@@ -167,11 +203,16 @@ final class PeopleStore: ObservableObject {
                         } catch { return (channel, .failure(error)) }
                     }
                 }
+                for channel in pending where channel.source.kind != .mirror { submit(channel) }
+                // At most two anonymous requests per mirror host, independent of local follows.
+                for _ in 0..<2 { if let next = mirrors.next() { submit(next) } }
                 for await (channel, result) in group {
                     guard !Task.isCancelled, self.revision == token, self.enabled else { group.cancelAll(); break }
                     var status = self.data.results[channel.id] ?? AuthorResult(binding: channel.source.binding)
                     status.attempted = date
                     status.retryAfter = nil
+                    status.expires = nil
+                    let isMirror = channel.source.kind == .mirror
                     switch result {
                     case .success(let batch):
                         completed += 1
@@ -179,9 +220,30 @@ final class PeopleStore: ObservableObject {
                         status.success = date
                         status.examined = batch.examined
                         status.note = batch.notice
-                        let records = batch.notice == nil || channel.source.kind.social ? batch.posts : batch.posts + status.posts
-                        status.posts = Array(AuthorContent.unique(records).prefix(40))
+                        if isMirror {
+                            let newest = Set(batch.posts.map(\.originalID))
+                            let retained = status.posts.filter { !newest.contains($0.originalID) }
+                            status.posts = Array(AuthorContent.unique(batch.posts + retained).prefix(60))
+                            status.expires = date.addingTimeInterval(batch.ttl ?? 2400)
+                        } else {
+                            let records = batch.notice == nil || channel.source.kind.social ? batch.posts : batch.posts + status.posts
+                            status.posts = Array(AuthorContent.unique(records).prefix(40))
+                        }
                     case .failure(let error):
+                        if isMirror {
+                            status.expires = date.addingTimeInterval(600)
+                            if case AuthorFailure.quota(let reset) = error {
+                                status.expires = reset
+                                self.data.mirrorRetry = max(self.data.mirrorRetry ?? reset, reset)
+                                stopMirror = true
+                            } else if case AuthorFailure.denied = error {
+                                self.data.mirrorRetry = max(self.data.mirrorRetry ?? date, date.addingTimeInterval(3600))
+                                stopMirror = true
+                            } else if let urlError = error as? URLError, [.notConnectedToInternet, .cannotFindHost, .cannotConnectToHost].contains(urlError.code) {
+                                self.data.mirrorRetry = max(self.data.mirrorRetry ?? date, date.addingTimeInterval(600))
+                                stopMirror = true
+                            }
+                        }
                         if case AuthorFailure.quota(let reset) = error {
                             status.retryAfter = reset
                             status.problem = "限流至 " + reset.display("MM/dd HH:mm")
@@ -191,18 +253,32 @@ final class PeopleStore: ObservableObject {
                         else { status.problem = ReadingStore.errorText(error) }
                     }
                     self.data.results[channel.id] = status
+                    if isMirror {
+                        if stopMirror {
+                            while let waiting = mirrors.next() {
+                                var queued = self.data.results[waiting.id] ?? AuthorResult(binding: waiting.source.binding)
+                                queued.problem = "镜像暂停，等待网络或访问限制恢复"
+                                queued.retryAfter = self.data.mirrorRetry
+                                self.data.results[waiting.id] = queued
+                            }
+                        } else if let next = mirrors.next() { submit(next) }
+                    }
                 }
             }
             guard self.revision == token, self.enabled else { return false }
             self.persist()
-            let new = Set(self.posts.map(\.id)).subtracting(old).count
+            let added = self.posts.filter { !old.contains($0.id) }
+            let new = added.count
+            let ai = added.filter(\.relevant).count
             if Task.isCancelled { self.message = "检查中断，已保留可用记录"; return false }
             let failed = self.failedCount
             let note: String
-            if failed == 0 { note = "新增 \(new) 条" }
+            let change = new == ai ? "新增 \(new) 条" : "新增 \(new) 条 · AI \(ai) 条"
+            if failed == 0 { note = change }
             else if failed == self.channels.count { note = self.posts.isEmpty ? "更新失败，暂无缓存" : "更新失败 · 正在显示缓存" }
-            else { note = "\(failed) 个来源失败 · 新增 \(new) 条" }
-            self.message = date.display("HH:mm") + " · " + note
+            else { note = "\(failed) 个来源失败 · " + change }
+            let deferred = manual && self.mirrorEnabled && !pending.contains { $0.source.kind == .mirror }
+            self.message = date.display("HH:mm") + " · " + note + (deferred ? " · 镜像仍在缓存或等待期" : "")
             return completed > 0
         }
         job = task

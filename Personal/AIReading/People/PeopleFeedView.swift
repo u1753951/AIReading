@@ -1,9 +1,10 @@
 import SwiftUI
 
 private enum AuthorScope: String, CaseIterable {
-    case all = "全部动态", social = "社交原帖", essays = "署名文章"
+    case all = "全部动态 · AI", social = "社交原帖 · AI", essays = "署名文章", mirror = "X 镜像 · AI", full = "X 镜像 · 含短帖"
     func includes(_ platform: AuthorPlatform) -> Bool {
-        self == .all || (self == .social) == platform.social
+        if self == .mirror || self == .full { return platform == .mirror }
+        return self == .all || (self == .social) == platform.social
     }
 }
 
@@ -19,6 +20,8 @@ struct PeopleFeedView: View {
     @State private var showOptions = false
     @State private var person: ReaderAuthor?
     @State private var reporting: AuthorPost?
+    @State private var reading: AuthorPost?
+    @State private var confirmMirror = false
 
     private var matching: [ReaderAuthor] {
         (following ? people.follows : people.directory.authors).filter { $0.matches(query) }
@@ -26,7 +29,7 @@ struct PeopleFeedView: View {
 
     private var content: [AuthorPost] {
         let ids = Set(matching.map(\.id))
-        return people.posts.filter { ids.contains($0.authorID) && scope.includes($0.platform) }
+        return people.posts.filter { ids.contains($0.authorID) && scope.includes($0.platform) && (scope == .full || $0.relevant) }
     }
 
     var body: some View {
@@ -45,10 +48,23 @@ struct PeopleFeedView: View {
                         setup
                     } else if !people.data.allowSocial && scope != .essays {
                         Button { showOptions = true } label: {
-                            Label("开启社交原帖 · 需确认已成年", systemImage: "bubble.left.and.text.bubble.right")
+                            Label("开启 Mastodon 原帖 · 18+", systemImage: "bubble.left.and.text.bubble.right")
                                 .font(.footnote.weight(.medium)).frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(12).background(Color.jade.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
                         }.accessibilityIdentifier("authors.enableSocial")
+                    }
+                    if people.enabled && !people.mirrorEnabled && scope != .essays && people.mirrorCount > 0 {
+                        Button { confirmMirror = true } label: {
+                            HStack {
+                                Image(systemName: "antenna.radiowaves.left.and.right")
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("开启 X 镜像 · 18+").font(.subheadline.bold())
+                                    Text("nitter.gq · \(people.mirrorCount) 位作者 · 第三方 RSS").font(.caption)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption.bold())
+                            }.padding(12).background(Color.jade.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
+                        }.accessibilityIdentifier("mirror.enable")
                     }
                     let posts = content
                     if posts.isEmpty {
@@ -78,6 +94,12 @@ struct PeopleFeedView: View {
             NavigationStack {
                 AuthorDetails(people: people, author: author)
                     .toolbar { Button("完成") { person = nil } }
+            }
+        }
+        .mirrorConsent($confirmMirror, people: people)
+        .sheet(item: $reading) { post in
+            NavigationStack {
+                MirrorReader(people: people, post: post).toolbar { Button("完成") { reading = nil }.accessibilityIdentifier("mirror.done") }
             }
         }
         .sheet(item: $reporting) { post in AuthorReport(post: post, people: people) }
@@ -130,9 +152,17 @@ struct PeopleFeedView: View {
         } else if people.failedCount > 0 && !people.busy {
             Text("\(people.failedCount) 个来源上次检查失败 · 可查看缓存").font(.caption).foregroundStyle(.orange)
         }
-        if query.isEmpty && !following && people.enabled && !people.directory.authors.isEmpty {
-            Text("X、Facebook、微博、小红书的接入范围见来源状态。")
+        if people.mirrorEnabled && scope != .essays {
+            let available = people.channels.filter { $0.source.kind == .mirror && people.data.results[$0.id]?.success != nil }
+            let failures = people.channels.filter { $0.source.kind == .mirror && people.data.results[$0.id]?.problem != nil }
+            Text(scope == .full ? "含短帖与回复 · 仅镜像近期窗口" : "已筛选 AI 内容 · 切换「X 镜像 · 含短帖」可看更多")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if !people.active { Text("当前离线 · 已关闭原帖和镜像外链").font(.caption).foregroundStyle(.secondary) }
+            else if available.isEmpty && !people.busy {
+                Text("镜像尚未成功更新，请查看来源状态。").font(.caption).foregroundStyle(.orange)
+            } else if !failures.isEmpty && !people.busy {
+                Text("镜像有 \(failures.count) 个频道更新失败，保留可用缓存。").font(.caption).foregroundStyle(.orange)
+            }
         }
     }
 
@@ -164,7 +194,8 @@ struct PeopleFeedView: View {
                 if live.isEmpty { Text("所选范围尚未接入自动来源，或作者已屏蔽。") }
                 else if live.contains(where: { people.data.results[$0.id]?.success == nil || people.data.results[$0.id]?.problem != nil }) {
                     Text("仍有来源未成功更新，当前没有可用缓存。")
-                } else { Text("本轮来源中没有符合筛选的 AI 内容。") }
+                } else { Text(scope == .full ? "当前范围没有缓存的镜像动态。" : "本轮来源中没有符合筛选的 AI 内容。") }
+                if people.mirrorEnabled && scope != .full { Button("查看 X 镜像近期动态，含短帖") { scope = .full } }
                 Button("查看来源和权限") { showStatus = true }
             }
         }.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.vertical, 30)
@@ -174,13 +205,24 @@ struct PeopleFeedView: View {
         VStack(alignment: .leading, spacing: 12) {
             AuthorRow(author: author, people: people, subtitle: source.label) { person = author }
             let social = post.platform.social
-            Text(verbatim: post.text).font(social ? .body : .headline).lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-            Text((social ? "社交原帖 · 原文片段" : "署名文章 · 原标题") + "  ·  " + post.stamp)
-                .font(.caption).foregroundStyle(.secondary)
+            if post.platform == .mirror {
+                Text(verbatim: post.mirrorBody).lineSpacing(4).lineLimit(5).fixedSize(horizontal: false, vertical: true)
+                Text(post.mirrorCaption + " · " + post.stamp).font(.caption).foregroundStyle(.secondary)
+                Button { reading = post } label: {
+                    Label(post.text.isEmpty ? "查看出处" : "全文、翻译与摘要", systemImage: "text.alignleft")
+                        .font(.subheadline.weight(.semibold)).frame(minHeight: 32)
+                }.accessibilityIdentifier("mirror.read")
+            } else {
+                Text(verbatim: post.text).font(social ? .body : .headline).lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text((social ? "社交原帖 · 原文片段" : "署名文章 · 原标题") + "  ·  " + post.stamp)
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Divider()
             HStack {
-                if people.canOpen(source) {
+                if post.platform == .mirror {
+                    MirrorLinks(post: post, people: people)
+                } else if people.canOpen(source) {
                     Link(destination: post.link) {
                         Label(social ? "查看原帖" : "阅读原文", systemImage: "arrow.up.right")
                             .font(.subheadline.weight(.semibold)).frame(minHeight: 36)

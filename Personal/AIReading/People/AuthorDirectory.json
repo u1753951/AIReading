@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 2026123001,
+  "version": 2026123002,
   "reviewed": "2026-12-30",
   "authors": [
     {
@@ -23,6 +23,13 @@
           "kind": "x",
           "page": "https://x.com/sama",
           "proof": "https://x.com/sama/with_replies"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/sama",
+          "proof": "https://x.com/sama/with_replies",
+          "feed": "https://nitter.gq/sama/rss",
+          "title": "Sam Altman / @sama"
         }
       ]
     },
@@ -39,6 +46,18 @@
           "proof": "https://darioamodei.com/",
           "feed": "https://darioamodei.com/sitemap.xml",
           "pattern": "^/(essay|post)/[a-z0-9-]+$"
+        },
+        {
+          "kind": "x",
+          "proof": "https://techcrunch.com/2026/08/16/anthropic-ceo-says-ai-backlash-is-fundamentally-a-crisis-of-trust/",
+          "page": "https://x.com/DarioAmodei"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/DarioAmodei",
+          "proof": "https://techcrunch.com/2026/08/16/anthropic-ceo-says-ai-backlash-is-fundamentally-a-crisis-of-trust/",
+          "feed": "https://nitter.gq/DarioAmodei/rss",
+          "title": "Dario Amodei / @DarioAmodei"
         }
       ]
     },
@@ -53,6 +72,13 @@
           "kind": "x",
           "page": "https://x.com/thsottiaux",
           "proof": "https://x.com/thsottiaux/with_replies"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/thsottiaux",
+          "proof": "https://x.com/thsottiaux/with_replies",
+          "feed": "https://nitter.gq/thsottiaux/rss",
+          "title": "Tibo / @thsottiaux"
         }
       ]
     },
@@ -72,6 +98,13 @@
           "kind": "site",
           "page": "https://www.cs.toronto.edu/~hinton/",
           "proof": "https://www.cs.toronto.edu/~hinton/"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/geoffreyhinton",
+          "proof": "https://www.diamandis.com/podcast/ray-kurzweil-geoff-hinton",
+          "feed": "https://nitter.gq/geoffreyhinton/rss",
+          "title": "Geoffrey Hinton / @geoffreyhinton"
         }
       ]
     },
@@ -101,6 +134,13 @@
           "kind": "x",
           "page": "https://x.com/simonw",
           "proof": "https://simonwillison.net/about/"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/simonw",
+          "proof": "https://simonwillison.net/about/",
+          "feed": "https://nitter.gq/simonw/rss",
+          "title": "Simon Willison / @simonw"
         }
       ]
     },
@@ -118,7 +158,8 @@
           "account": "109286180660977457",
           "feed": "https://dair-community.social/api/v1/accounts/109286180660977457/statuses?limit=40&exclude_replies=true&exclude_reblogs=true"
         }
-      ]
+      ],
+      "mirrorIssue": "X 公开流长期未更新，仅订阅已核验的 Mastodon。"
     },
     {
       "id": "werner-vogels",
@@ -135,6 +176,18 @@
           "title": "All Things Distributed",
           "pattern": "^/[0-9]{4}/[0-9]{2}/[a-zA-Z0-9-]+\\.html$",
           "byline": "Dr. Werner Vogels"
+        },
+        {
+          "kind": "x",
+          "proof": "https://aws.amazon.com/jp/blogs/news/ctonight-2017-spring-aws-summit-tokyo/",
+          "page": "https://x.com/Werner"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/Werner",
+          "proof": "https://aws.amazon.com/jp/blogs/news/ctonight-2017-spring-aws-summit-tokyo/",
+          "feed": "https://nitter.gq/Werner/rss",
+          "title": "Werner Vogels / @Werner"
         }
       ]
     },
@@ -152,6 +205,18 @@
           "feed": "https://lilianweng.github.io/index.xml",
           "title": "Lil'Log",
           "pattern": "^/posts/[0-9]{4}-[a-zA-Z0-9-]+/?$"
+        },
+        {
+          "kind": "x",
+          "proof": "https://techcrunch.com/2026/07/29/thinking-machines-co-founder-lilian-weng-left-the-company-citing-health-reasons-then-joined-openai/",
+          "page": "https://x.com/lilianweng"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/lilianweng",
+          "proof": "https://techcrunch.com/2026/07/29/thinking-machines-co-founder-lilian-weng-left-the-company-citing-health-reasons-then-joined-openai/",
+          "feed": "https://nitter.gq/lilianweng/rss",
+          "title": "Lilian Weng / @lilianweng"
         }
       ]
     },
@@ -174,6 +239,13 @@
           "kind": "x",
           "page": "https://x.com/karpathy",
           "proof": "https://karpathy.ai/"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/karpathy",
+          "proof": "https://karpathy.ai/",
+          "feed": "https://nitter.gq/karpathy/rss",
+          "title": "Andrej Karpathy / @karpathy"
         }
       ]
     },
@@ -193,6 +265,13 @@
           "kind": "x",
           "page": "https://x.com/sundarpichai",
           "proof": "https://x.com/sundarpichai/with_replies"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/sundarpichai",
+          "proof": "https://x.com/sundarpichai/with_replies",
+          "feed": "https://nitter.gq/sundarpichai/rss",
+          "title": "Sundar Pichai / @sundarpichai"
         }
       ]
     },
@@ -207,6 +286,18 @@
           "kind": "site",
           "page": "https://blog.google/authors/demis-hassabis/",
           "proof": "https://blog.google/authors/demis-hassabis/"
+        },
+        {
+          "kind": "x",
+          "proof": "https://techcrunch.com/2023/04/20/google-consolidates-ai-research-divisions-into-google-deepmind/",
+          "page": "https://x.com/demishassabis"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/demishassabis",
+          "proof": "https://techcrunch.com/2023/04/20/google-consolidates-ai-research-divisions-into-google-deepmind/",
+          "feed": "https://nitter.gq/demishassabis/rss",
+          "title": "Demis Hassabis / @demishassabis"
         }
       ]
     },
@@ -226,6 +317,13 @@
           "kind": "x",
           "page": "https://x.com/koraykv",
           "proof": "https://x.com/koraykv/with_replies"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/koraykv",
+          "proof": "https://x.com/koraykv/with_replies",
+          "feed": "https://nitter.gq/koraykv/rss",
+          "title": "koray kavukcuoglu / @koraykv"
         }
       ]
     },
@@ -240,6 +338,13 @@
           "kind": "x",
           "page": "https://x.com/ThomasOrTK",
           "proof": "https://x.com/ThomasOrTK/with_replies"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/ThomasOrTK",
+          "proof": "https://x.com/ThomasOrTK/with_replies",
+          "feed": "https://nitter.gq/ThomasOrTK/rss",
+          "title": "Thomas Kurian / @ThomasOrTK"
         }
       ]
     },
@@ -254,6 +359,18 @@
           "kind": "site",
           "page": "https://www.aboutamazon.com/author/matt-garman",
           "proof": "https://www.aboutamazon.com/author/matt-garman"
+        },
+        {
+          "kind": "x",
+          "proof": "https://podcasts.apple.com/sg/podcast/building-the-cloud-for-an-agentic-world-aws-ceo-matt-garman/id842818711?i=1000793842430",
+          "page": "https://x.com/mattsgarman"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/mattsgarman",
+          "proof": "https://podcasts.apple.com/sg/podcast/building-the-cloud-for-an-agentic-world-aws-ceo-matt-garman/id842818711?i=1000793842430",
+          "feed": "https://nitter.gq/mattsgarman/rss",
+          "title": "Matt Garman / @mattsgarman"
         }
       ]
     },
@@ -268,6 +385,18 @@
           "kind": "site",
           "page": "https://blogs.microsoft.com/blog/author/satyanadella/",
           "proof": "https://blogs.microsoft.com/blog/author/satyanadella/"
+        },
+        {
+          "kind": "x",
+          "proof": "https://techcrunch.com/2014/01/30/microsoft-ceo/",
+          "page": "https://x.com/satyanadella"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/satyanadella",
+          "proof": "https://techcrunch.com/2014/01/30/microsoft-ceo/",
+          "feed": "https://nitter.gq/satyanadella/rss",
+          "title": "Satya Nadella / @satyanadella"
         }
       ]
     },
@@ -287,7 +416,8 @@
           "pattern": "^/en-us/blog/[A-Za-z0-9-]+/?$",
           "byline": "Mark Russinovich"
         }
-      ]
+      ],
+      "mirrorIssue": "候选 RSS 没有可核验的原帖，保留 Azure 署名源。"
     },
     {
       "id": "mark-zuckerberg",
@@ -300,6 +430,18 @@
           "kind": "facebook",
           "page": "https://www.facebook.com/zuck",
           "proof": "https://investor.atmeta.com/investor-news/press-release-details/2020/Facebook-to-Participate-in-the-Morgan-Stanley-Technology-Media--Telecom-Conference/default.aspx"
+        },
+        {
+          "kind": "x",
+          "proof": "https://techcrunch.com/2009/03/09/zuckerberg-uses-tweetdeck-to-twitter-and-likes-it/",
+          "page": "https://x.com/finkd"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/finkd",
+          "proof": "https://techcrunch.com/2009/03/09/zuckerberg-uses-tweetdeck-to-twitter-and-likes-it/",
+          "feed": "https://nitter.gq/finkd/rss",
+          "title": "Mark Zuckerberg / @finkd"
         }
       ]
     },
@@ -315,6 +457,18 @@
           "page": "https://weibo.com/u/1197161814",
           "proof": "https://blog.sina.cn/dpool/blog/s/blog_475b3d560102xzzw.html",
           "account": "1197161814"
+        },
+        {
+          "kind": "x",
+          "proof": "https://pastconferences.ted.com/TED2018/speakers.html",
+          "page": "https://x.com/kaifulee"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/kaifulee",
+          "proof": "https://pastconferences.ted.com/TED2018/speakers.html",
+          "feed": "https://nitter.gq/kaifulee/rss",
+          "title": "Kai-Fu Lee / @kaifulee"
         }
       ]
     },
@@ -329,6 +483,18 @@
           "kind": "site",
           "page": "https://hai.stanford.edu/people/fei-fei-li",
           "proof": "https://hai.stanford.edu/people/fei-fei-li"
+        },
+        {
+          "kind": "x",
+          "proof": "https://www-cs.stanford.edu/groups/vision/people.html",
+          "page": "https://x.com/drfeifei"
+        },
+        {
+          "kind": "mirror",
+          "page": "https://nitter.gq/drfeifei",
+          "proof": "https://www-cs.stanford.edu/groups/vision/people.html",
+          "feed": "https://nitter.gq/drfeifei/rss",
+          "title": "Fei-Fei Li / @drfeifei"
         }
       ]
     },
@@ -344,7 +510,8 @@
           "page": "https://spaces.ac.cn/",
           "proof": "https://spaces.ac.cn/feed"
         }
-      ]
+      ],
+      "mirrorIssue": "未核实本人 X 账号，不接入同名来源。"
     }
   ]
 }

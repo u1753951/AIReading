@@ -1,13 +1,14 @@
 import Foundation
 
 enum AuthorPlatform: String, Codable, CaseIterable {
-    case blog, essays, mastodon, x, facebook, weibo, red, site
+    case blog, essays, mastodon, mirror, x, facebook, weibo, red, site
     var name: String {
         switch self {
         case .blog: "作者订阅"
         case .essays: "作者网站"
         case .mastodon: "Mastodon"
-        case .x: "X / Twitter"
+        case .mirror: "X 镜像 · nitter.gq"
+        case .x: "X 官方接口"
         case .facebook: "Facebook"
         case .weibo: "微博"
         case .red: "小红书"
@@ -15,7 +16,7 @@ enum AuthorPlatform: String, Codable, CaseIterable {
         }
     }
     var requiresGrant: Bool { [.x, .facebook, .weibo, .red].contains(self) }
-    var social: Bool { self == .mastodon || requiresGrant }
+    var social: Bool { self == .mastodon || self == .mirror || requiresGrant }
     var requirement: String {
         switch self {
         case .x: "需开发者读取权限和额度"
@@ -41,7 +42,7 @@ struct AuthorSource: Codable, Equatable, Identifiable {
     var id: String { kind.rawValue }
     var automatic: Bool { feed != nil }
     var label: String { kind == .blog ? (page.host ?? kind.name) : kind.name }
-    // A handle is only a display/URL component. Social feeds must pin the numeric or platform ID.
+    // Official social APIs pin an account ID. A mirror only exposes a handle and channel title.
     var handle: String { page.lastPathComponent }
     var binding: String { [page.absoluteString, feed?.absoluteString, account, grant, title, byline, pattern].compactMap { $0 }.joined(separator: "\n") }
 
@@ -61,6 +62,11 @@ struct AuthorSource: Codable, Equatable, Identifiable {
                 grant?.trimmed.isEmpty == false && feed.query == nil
         }
         guard feed.host == page.host else { return false }
+        if kind == .mirror {
+            return handle.matches("^[a-zA-Z0-9_]{1,15}$") && !["search", "i", "explore", "login", "settings", "home"].contains(handle.lowercased()) && page.absoluteString == "https://nitter.gq/\(handle)" &&
+                feed.absoluteString == page.absoluteString + "/rss" && title?.hasSuffix(" / @\(handle)") == true &&
+                account == nil && grant == nil
+        }
         if kind == .mastodon {
             guard let account, account.matches(#"^[0-9]+$"#) else { return false }
             return feed.path == "/api/v1/accounts/\(account)/statuses" && handle.hasPrefix("@")
@@ -72,6 +78,10 @@ struct AuthorSource: Codable, Equatable, Identifiable {
     }
 
     func accepts(_ url: URL, externalID: String) -> Bool {
+        if kind == .mirror {
+            return valid && externalID.matches("^[1-9][0-9]{0,19}$") &&
+                url.absoluteString == "https://x.com/\(handle)/status/\(externalID)"
+        }
         guard Self.safe(url), url.host == page.host, url.query == nil, url.path != page.path,
               url.path != "/", url.path != feed?.path, !externalID.isEmpty,
               !url.absoluteString.contains("%"), !url.path.contains("..") else { return false }
@@ -83,7 +93,7 @@ struct AuthorSource: Codable, Equatable, Identifiable {
         case .weibo: return externalID.matches("^[A-Za-z0-9]+$") && path == "/\(handle)/\(externalID)"
         case .red: return externalID.matches("^[a-f0-9]{24}$") && path == "/explore/\(externalID)"
         case .blog, .essays: return pattern.map { path.matches($0) } ?? false
-        case .site: return false
+        case .site, .mirror: return false
         }
     }
 }
@@ -95,6 +105,8 @@ struct ReaderAuthor: Codable, Identifiable, Equatable {
     var role: String
     let evidence: URL
     var sources: [AuthorSource]
+    var mirrorIssue: String?
+    var mirror: AuthorSource? { sources.first { $0.kind == .mirror } }
     var initials: String {
         let words = name.split(separator: " ")
         if words.count > 1 { return String(name.prefix(1)) + String(words.last!.prefix(1)) }
@@ -126,9 +138,14 @@ struct AuthorDirectory: Codable {
 
     static func decode(_ data: Data) throws -> Self {
         let result = try JSONDecoder().decode(Self.self, from: data)
-        var ids = Set<String>(), links = Set<URL>()
+        var ids = Set<String>(), links = Set<URL>(), handles = Set<String>()
         guard result.schema == 1, result.version > 0, result.authors.count <= 300 else { throw FetchError.malformed }
         for a in result.authors {
+            if let mirror = a.mirror {
+                guard handles.insert(mirror.handle.lowercased()).inserted,
+                      a.sources.contains(where: { $0.kind == .x && $0.page.absoluteString == "https://x.com/\(mirror.handle)" })
+                else { throw FetchError.malformed }
+            }
             guard ids.insert(a.id).inserted, a.id.matches("^[a-z0-9-]{2,64}$"),
                   !a.name.trimmed.isEmpty, !a.role.trimmed.isEmpty, AuthorSource.safe(a.evidence),
                   !a.sources.isEmpty, Set(a.sources.map(\.id)).count == a.sources.count,
@@ -161,6 +178,14 @@ struct AuthorPost: Identifiable, Codable, Equatable {
     let published: Date
     var dateOnly = false
     let text: String
+    var mirrorInfo: MirrorInfo?
+    var relevant: Bool { mirrorInfo?.isAI ?? true }
+    var mirrorLink: URL? {
+        guard platform == .mirror, let handle = link.pathComponents.dropFirst().first,
+              handle.matches("^[a-zA-Z0-9_]{1,15}$"), originalID.matches("^[1-9][0-9]{0,19}$"),
+              link.absoluteString == "https://x.com/\(handle)/status/\(originalID)" else { return nil }
+        return URL(string: "https://nitter.gq/\(handle)/status/\(originalID)")
+    }
     var id: String { authorID + "/" + platform.rawValue + "/" + originalID }
     var stamp: String {
         if !dateOnly { return published.display("yyyy-MM-dd HH:mm") }
@@ -172,13 +197,14 @@ struct AuthorBatch {
     var posts: [AuthorPost]
     var examined: Int
     var notice: String?
+    var ttl: TimeInterval?
 }
 
 enum AuthorContent {
     // Do not infer a topic from a person's job, handle, linked page, quote or URL.
     static func isAI(_ value: String) -> Bool {
         let body = value.replacingOccurrences(of: #"https?://\S+|@[\w.-]+"#, with: " ", options: .regularExpression)
-        return body.matches(#"(?i)(?<![a-z0-9_])(ai|agi|genai|llms?|openai|anthropic|deepmind|chatgpt|(?:micro)?gpt(?:-?\d\w*)?|deepseek|qwen\d*|gemini \d+|sora \d+|claude (?:code|opus|sonnet|haiku)|codex (?:app|cli|agent)|machine learning|deep learning|reinforcement learning|neural (?:nets?|networks?)|language models?|coding agents?|foundation models?|artificial intelligence|diffusion models?|prompt engineering|transformer models?|intelligence artificielle|inteligencia artificial|künstliche intelligenz)(?![a-z_])|人工智[能慧]|機器學習|大型語言模型|深度學習|神經網路|生成式模型|生成式人工智[能慧]|深度学习|机器学习|智能体|大模型|语言模型|神经网络|具身智能|生成[系型]AI|大規模言語モデル|인공지능"#)
+        return body.matches(#"(?i)(?<![a-z0-9_])(ai|agi|genai|llms?|openai|anthropic|deepmind|chatgpt|(?:micro)?gpt(?:-?\d\w*)?|deepseek|qwen\d*|gemini \d+|sora \d+|claude (?:code|opus|sonnet|haiku)|codex|copilot studio|vertex ai|bedrock agents?|agentic ai|llama [0-9]|vibe coding|machine learning|deep learning|reinforcement learning|neural (?:nets?|networks?)|language models?|coding agents?|foundation models?|artificial intelligence|diffusion models?|prompt engineering|transformer models?|intelligence artificielle|inteligencia artificial|künstliche intelligenz)(?![a-z_])|人工智[能慧]|機器學習|大型語言模型|深度學習|神經網路|生成式模型|生成式人工智[能慧]|深度学习|机器学习|智能体|大模型|语言模型|神经网络|具身智能|生成[系型]AI|大規模言語モデル|인공지능"#)
     }
 
     static func safe(_ text: String) -> Bool {
@@ -188,7 +214,7 @@ enum AuthorContent {
     static func unique(_ entries: [AuthorPost]) -> [AuthorPost] {
         var ids = Set<String>(), urls = Set<URL>(), posts = Set<String>()
         return entries.sorted { $0.published == $1.published ? $0.id < $1.id : $0.published > $1.published }.filter {
-            let key = $0.authorID + "/" + $0.text.authorKey
+            let key = [.x, .mirror].contains($0.platform) ? "x/" + $0.originalID : $0.authorID + "/" + $0.text.authorKey
             return ids.insert($0.id).inserted && urls.insert($0.link).inserted &&
                 (!$0.platform.social || posts.insert(key).inserted)
         }

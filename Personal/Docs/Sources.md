@@ -18,15 +18,23 @@
 | Andrej Karpathy | [个人主页](https://karpathy.ai/)及[专属 RSS](https://karpathy.github.io/feed.xml) | 文章标题 |
 | Mark Russinovich | [Azure 作者页](https://azure.microsoft.com/en-us/blog/author/mark-russinovich/)及[作者专栏 RSS](https://azure.microsoft.com/en-us/blog/author/mark-russinovich/feed/)，只接受源内单独署名 | 文章标题 |
 
-社交源使用 [Mastodon 官方接口](https://docs.joinmastodon.org/methods/accounts/#statuses)，每账号最近 40 条窗口，请求排除回复和转发。本机复核账号 ID、实例、规范链接、作者主页、公开可见性、时间和原帖标识。排除机器人、明确拒绝索引、敏感标记、内容预警、引用、回复、转发等记录。移除链接锚文本和标签，用省略号标明省略，仅本机展示带标记的原文短片段，不拉附件。实例可随时关闭匿名访问，见 [Simon 实例条款页](https://fedi.simonwillison.net/terms-of-service)和 [DAIR 实例条款页](https://dair-community.social/terms-of-service)。没有取得对外再分发许可。Bluesky 官方接口与对应公开 RSS 在本次网络超时，未作为接入源。
+Mastodon 社交源使用 [Mastodon 官方接口](https://docs.joinmastodon.org/methods/accounts/#statuses)，每账号最近 40 条窗口，请求排除回复和转发。本机复核账号 ID、实例、规范链接、作者主页、公开可见性、时间和原帖标识。排除机器人、明确拒绝索引、敏感标记、内容预警、引用、回复、转发等记录。移除链接锚文本和标签，用省略号标明省略，仅本机展示带标记的原文短片段，不拉附件。实例可随时关闭匿名访问，见 [Simon 实例条款页](https://fedi.simonwillison.net/terms-of-service)和 [DAIR 实例条款页](https://dair-community.social/terms-of-service)。没有取得对外再分发许可。Bluesky 官方接口与对应公开 RSS 在本次网络超时，未作为接入源。
 
 作者订阅最多读取 50 个条目，用网站标题、原域名、路径、发表时间、署名（若源提供）和单作者出版物归属核验。专栏出现客座、多个不同署名或不匹配会跳过，个人站无条目署名时依赖预先核对的单作者渠道，因此仍可能漏掉未标明的客稿。RSS/Atom 窗口取近 730 天。Dario 网站没有找到可用 RSS，改用站主地图列出的最近改动至多 8 个文章地址，逐页核对 canonical、标题前缀和 time 标签，按网站日期显示，不把修改日期当成发布时间。站点访问指示仅说明访问路径，不证明版权许可。Google AI 和 DeepMind 机构混合订阅仅入资讯，Google Cloud RSS 此次超时。苏剑林订阅虽有响应，两个[原文](https://spaces.ac.cn/archives/12052) [样本](https://spaces.ac.cn/archives/12040)均为 403，只保留主页。
 
-内容判定使用中英文、繁体和若干日、韩、法、德、西文术语。去掉 URL 和账号名，只依据原帖或文章标题及前文判断，尽量排除引文。按人、平台、原 ID、规范链接和同人重复社交片段去重。人名、机构、主页和行业身份本身不构成入选条件。关键词仍有误漏，传统多义词、图片或视频中的内容、未标识的转述、中文短帖、同文异措辞尤其如此。文章原题不一定含 AI 字样。没有自动翻译或改写。原站移除或修改内容时，刷新后以新窗口为准，旧链接可能在两次检查间失效。"…" 内可隐藏、屏蔽或到原站反馈。
+内容判定使用中英文、繁体和若干日、韩、法、德、西文术语。去掉 URL 和账号名，只依据原帖或文章标题及前文判断，尽量排除引文。按人、平台、原 ID 和规范链接去重。X 使用全局字符串帖号，不因两条短帖文字相同而合并。不同平台有独立出处，可能出现跨平台近似内容。人名、机构、主页和行业身份本身不构成入选条件。关键词仍有误漏，传统多义词、图片或视频中的内容、未标识的转述、中文短帖、同文异措辞尤其如此。文章原题不一定含 AI 字样。不自动翻译或改写。镜像的本机翻译和摘要仅在点选后展示，带来源提示。原站移除或修改内容后可能短暂残留旧缓存，旧链接也可能失效。"…" 内可隐藏、屏蔽或到原站反馈。
+
+## X 公开作者 RSS
+
+[nitter.gq 服务说明](https://nitter.gq/about)与[公开 RSS 示例](https://nitter.gq/thsottiaux/rss)可核对第三方来源及输入结构。只向用户指定的这一个镜像请求名录中的公开作者 RSS。遵守[站点访问指示](https://nitter.gq/robots.txt)，不用全站、检索、私有会话、网页抓取、登录信息、付费 API 或轮换镜像。只用设备网络和系统 HTTPS 信任链。站点提供公开 RSS 不等于 X 官方授权，也没有取得转售、公开再分发或上架许可。仅供有权访问和阅读者个人使用。
+
+[名录](../AIReading/People/AuthorDirectory.json)保留 17 个 X 主页与相配的镜像频道，逐一记录账号证据。重点作者有 [Tibo 的 OpenAI 资料](https://forum.openai.com/public/events/codex-is-for-everyone-why-codex-matters-beyond-code-fa40puy7wi)及 [@thsottiaux](https://x.com/thsottiaux/with_replies)、[Sam Altman](https://x.com/sama/with_replies)、[Dario Amodei 的账号归属](https://techcrunch.com/2026/08/16/anthropic-ceo-says-ai-backlash-is-fundamentally-a-crisis-of-trust/)、[Geoffrey Hinton 访谈与账号](https://www.diamandis.com/podcast/ray-kurzweil-geoff-hinton)。其余覆盖 Google、DeepMind、Google Cloud、Amazon、AWS、Microsoft、Meta、研究者和开源作者。Emily M. Bender 的旧流长期未更新，保留 Mastodon。Mark Russinovich 候选无可核对帖子，保留 Azure 署名源。苏剑林未核实 X 账号，未纳入同名账号。
+
+镜像只提供账号文本，无法证明永久的 X 账号 ID 或内容真伪。标题与主页、自引用 RSS、逐帖作者、链接及 GUID 必须匹配。只取第一段可归属的文字，移除 HTML，不拉评论串、头像、卡片、附件和嵌入媒体。只含附件或文章卡的记录在「含短帖」中保留可核对的入口，不假造正文。不从作者职业、转引内容或 URL 推断 AI 主题。敏感词过滤不保证无遗漏；只在本人选择联网、成年社交及镜像后获取。点击外链进入浏览器或相应 App，其广告、媒体、登录和数据处理由外部平台控制。
 
 ## 其他平台
 
-个人版没有开启 X、Facebook、微博和小红书的自动读取。X 提供的手动索引线索需回原站确认。授权适配器和合成测试的使用范围见[维护说明](Providers.md)。使用外部平台前请自行确认来源授权和展示范围。
+个人版没有开启 X、Facebook、微博和小红书的官方授权自动读取。X 另有下述第三方镜像，BestBlogs 的手动索引线索需回原站确认。授权适配器和合成测试的使用范围见[维护说明](Providers.md)。使用外部平台前请自行确认来源授权和展示范围。
 
 ## 个人版其他来源
 

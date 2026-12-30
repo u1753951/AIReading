@@ -2,6 +2,30 @@ import XCTest
 @testable import AIReading
 
 final class AuthorLiveTests: XCTestCase {
+    // Opt-in only. Use a separate test device and leave at least the published RSS TTL
+    // between runs, including the app's own refresh. No user preferences are inspected.
+    func testPublicMirrorFeeds() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["ALLOW_PUBLIC_MIRROR_TEST"] == "1")
+        let channels = AuthorDirectory.packaged.channels.filter { $0.source.kind == .mirror }
+        XCTAssertTrue(channels.contains { $0.source.handle == "thsottiaux" })
+        XCTAssertGreaterThan(channels.count,1)
+        for channel in channels {
+            let url = try XCTUnwrap(channel.source.feed)
+            let body = try await AuthorHTTP.get(url)
+            let now = Date()
+            let batch = try MirrorRSS.parse(body, for: channel, now: now)
+            let replay = try MirrorRSS.parse(body, for: channel, now: now)
+            XCTAssertEqual(AuthorContent.unique(batch.posts + replay.posts),batch.posts)
+            XCTAssertEqual(batch.posts.count,Set(batch.posts.map(\.originalID)).count)
+            for post in batch.posts {
+                XCTAssertEqual(post.authorID,channel.person)
+                XCTAssertTrue(channel.source.accepts(post.link,externalID:post.originalID))
+                XCTAssertEqual(post.mirrorLink?.absoluteString,channel.source.page.absoluteString + "/status/" + post.originalID)
+            }
+            print("RSS | \(channel.id) | \(batch.examined) | \(batch.posts.count) | \(batch.posts.filter(\.relevant).count)")
+        }
+    }
+
     func testGuestLinkPreview() async throws {
         let result = try await XIndex.fetch(directory:.packaged)
         print("INDEX ONLY | \(Date()) | \(result.count) | \(result.map(\.url))")
@@ -36,7 +60,7 @@ final class AuthorLiveTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(manifest.channels.count, 8)
         let now = Date()
         try await withThrowingTaskGroup(of: Void.self) { group in
-            for c in manifest.channels {
+            for c in manifest.channels where c.source.kind != .mirror {
                 group.addTask {
                     do {
                         let batch = try await AuthorClient().fetch(c, now: now)

@@ -29,7 +29,7 @@ def validate(doc):
     check(doc["schema"] == 1 and type(doc["version"]) is int and doc["version"] > 0, "unknown schema/version")
     dt.date.fromisoformat(doc["reviewed"])
     check(len(doc["authors"]) <= 300, "review size")
-    authors, pages, feeds = set(), set(), set()
+    authors, pages, feeds, handles = set(), set(), set(), set()
     for person in doc["authors"]:
         key = person["id"]
         check(re.fullmatch("[a-z0-9-]{2,64}",key) and key not in authors, "duplicate or invalid ID " + key)
@@ -41,7 +41,7 @@ def validate(doc):
             platform = s["kind"]
             p = url(s["page"])
             url(s["proof"],True)
-            check(platform in {*RESERVED,"site","mastodon","blog","essays"} and platform not in ordered and
+            check(platform in {*RESERVED,"site","mirror","mastodon","blog","essays"} and platform not in ordered and
                   s["page"] not in pages, "duplicate or unknown source " + key)
             check(RESERVED.get(platform,p.hostname) == p.hostname, "wrong platform host")
             ordered.add(platform)
@@ -57,7 +57,15 @@ def validate(doc):
                 check(re.fullmatch("[a-f0-9]{24}" if platform=="red" else "[0-9]+",s["account"]),"pin platform ID")
             else:
                 check(f.hostname == p.hostname and platform != "site", "feed not bound to publication")
-                if platform == "mastodon":
+                if platform == "mirror":
+                    handle = p.path[1:]
+                    check(re.fullmatch("[A-Za-z0-9_]{1,15}",handle) and handle.lower() not in handles, "invalid mirror handle")
+                    check(handle.lower() not in {"search","i","explore","login","settings","home"}, "reserved route")
+                    handles.add(handle.lower())
+                    check(p.hostname=="nitter.gq" and s["feed"] == s["page"]+"/rss" and
+                          s["title"].endswith(" / @"+handle) and "account" not in s and "grant" not in s, "wrong mirror binding")
+                    check(any(x["kind"]=="x" and x["page"]=="https://x.com/"+handle for x in person["sources"]), "no matching X identity")
+                elif platform == "mastodon":
                     check(re.fullmatch("[0-9]+",s["account"]) and p.path.startswith("/@") and
                           f.path == "/api/v1/accounts/"+s["account"]+"/statuses", "unbound account")
                     check(f.query=="limit=40&exclude_replies=true&exclude_reblogs=true","unexpected arguments")

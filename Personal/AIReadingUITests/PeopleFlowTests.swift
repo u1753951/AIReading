@@ -37,6 +37,25 @@ final class PeopleFlowTests: XCTestCase {
         field.tap()
         field.typeText(name)
     }
+    func testMirrorConsentAndOfflineFailure() {
+        launch(["-CleanTest", "-SimulateOffline", "-OpenPeople"])
+        hit("consent.online")
+        hit("mirror.enable")
+        hit("取消")
+        hit("mirror.enable")
+        hit("我已满 18 岁，开启镜像")
+        XCTAssertTrue(app.staticTexts["authors.result"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["mirror.enable"].exists)
+        XCTAssertFalse(app.buttons["mirror.read"].exists)
+        hit("authors.status")
+        toggle("mirror.toggle")
+        hit("authors.done")
+        XCTAssertTrue(app.buttons["mirror.enable"].waitForExistence(timeout: 8))
+        app.terminate()
+        launch(["-SimulateOffline", "-OpenPeople"])
+        XCTAssertTrue(app.buttons["mirror.enable"].waitForExistence(timeout: 8))
+    }
+
     func testLiveAuthorsAndPersistence() throws {
         launch(["-CleanTest"])
         shot("01-first-launch")

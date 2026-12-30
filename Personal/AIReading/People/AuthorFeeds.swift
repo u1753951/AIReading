@@ -60,6 +60,7 @@ struct AuthorClient: AuthorRequesting {
         guard channel.source.valid, let url = channel.source.feed else { throw AuthorFailure.notConnected }
         let data = try await get(url)
         switch channel.source.kind {
+        case .mirror: return try MirrorRSS.parse(data, for: channel, now: now)
         case .mastodon: return try Self.social(data, channel: channel, now: now)
         case .blog: return try AuthorXML.read(data).batch(channel, now: now)
         case .essays: return try await essays(data, channel: channel, now: now)

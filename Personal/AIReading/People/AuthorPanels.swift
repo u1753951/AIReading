@@ -44,6 +44,18 @@ struct AuthorDetails: View {
                     Link("核对身份与机构 ↗", destination: author.evidence)
                 }
             }
+            if let reason = author.mirrorIssue {
+                Section("X 镜像 · 未接入") { Text(reason).font(.footnote) }
+            } else if author.mirror != nil {
+                Section("X 镜像 · nitter.gq") {
+                    if people.mirrorEnabled && !people.data.blocked.contains(author.id) {
+                        NavigationLink("查看近期动态，含非 AI 短帖与回复") {
+                            AuthorTimeline(people: people, author: author)
+                        }.accessibilityIdentifier("mirror.timeline")
+                    } else { Text("请先在人物订阅中启用镜像，并确认作者未屏蔽。").font(.footnote) }
+                    Text("通过第三方公开 RSS 获取。未获 X 官方接口授权，账号变更可能造成误差。").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
             Section("发布渠道") {
                 ForEach(author.sources) { source in
                     VStack(alignment: .leading, spacing: 7) {
@@ -73,6 +85,7 @@ struct AuthorPanel: View {
     @ObservedObject var people: PeopleStore
     var options = false
     @State private var confirmSocial = false
+    @State private var confirmMirror = false
 
     private func select(_ articles: Bool, social: Bool) {
         people.configure(articles: articles, social: social)
@@ -82,7 +95,7 @@ struct AuthorPanel: View {
     var body: some View {
         NavigationStack {
             List {
-                if options || !people.enabled { settings }
+                settings
                 if !options {
                     Section {
                         ForEach(people.directory.channels) { channel in
@@ -96,13 +109,18 @@ struct AuthorPanel: View {
                                     if let failure = status?.problem { Text(failure).foregroundStyle(.orange) }
                                     if let success = status?.success, let status {
                                         Text("上次成功 \(success.display("MM-dd HH:mm")) · 返回 \(status.examined) 条 · 保留 \(status.posts.count) 条").font(.footnote)
+                                        if source.kind == .mirror { Text("其中 AI 筛选命中 \(status.posts.filter(\.relevant).count) 条").font(.caption) }
                                         if let note = status.note { Text(note).font(.footnote).foregroundStyle(.secondary) }
                                     } else { Text(people.busy ? "核验中" : "尚未成功更新").foregroundStyle(.secondary) }
+                                    if source.kind == .mirror,
+                                       let next = [status?.expires, status?.retryAfter, people.data.mirrorRetry].compactMap({ $0 }).max(), next > .now {
+                                        Text("下次最早 " + next.display("MM-dd HH:mm")).font(.caption).foregroundStyle(.secondary)
+                                    }
                                 }
                             }.padding(.vertical, 5)
                         }
                     } header: { Text("作者源 · 独立检查") } footer: {
-                        Text("前台每 5 分钟检查时效，成功约 1 小时后更新，失败约 10 分钟后重试，遇限流等待恢复。系统决定后台执行时间。下拉可手动刷新。各源仅含近期窗口，可能遗漏、误筛或延迟。")
+                        Text("前台每 5 分钟检查时效，镜像等待 RSS 缓存期（通常 40 分钟），其他来源成功约 1 小时后更新。失败约 10 分钟后重试，遇限流等待恢复。系统决定后台执行时间。下拉可手动刷新。各源仅含近期窗口，可能遗漏、误筛或延迟。")
                     }
                     Section("平台权限") {
                         ForEach(AuthorPlatform.allCases.filter(\.requiresGrant), id: \.self) { kind in
@@ -115,7 +133,6 @@ struct AuthorPanel: View {
                         }
                         NavigationLink("作者名录与主页") { AuthorDirectoryView(people: people) }
                     }
-                    if people.enabled { settings }
                 }
                 if !people.data.blocked.isEmpty || !people.data.hidden.isEmpty {
                     Section("内容管理") {
@@ -127,11 +144,12 @@ struct AuthorPanel: View {
                 }
             }.navigationTitle(options ? "人物订阅" : "更新与权限").navigationBarTitleDisplayMode(.inline)
                 .toolbar { Button("完成") { dismiss() }.accessibilityIdentifier("authors.done") }
+                .mirrorConsent($confirmMirror, people: people)
                 .alert("开启公开社交原帖？", isPresented: $confirmSocial) {
                     Button("我已满 18 岁，开启") { select(true, social: true) }
                     Button("取消", role: .cancel) {}
                 } message: {
-                    Text("将自动读取名录内已接入的公开社交源。已过滤带敏感标记、内容警示及转发的记录，仍可能有不适宜内容。原站可看到 IP 和请求路径。")
+                    Text("将自动读取名录内的 Mastodon 公开社交源。X 镜像还需单独开启。已过滤带敏感标记、内容警示及转发的记录，仍可能有不适宜内容。原站可看到 IP 和请求路径。")
                 }
         }
     }
@@ -143,12 +161,32 @@ struct AuthorPanel: View {
             } else {
                 Toggle("订阅署名文章", isOn: Binding(get: { people.data.enabled }, set: { select($0, social: false) }))
                     .accessibilityIdentifier("authors.articles")
-                Toggle("同时订阅社交原帖 · 18+", isOn: Binding(get: { people.data.allowSocial }, set: { value in
+                Toggle("社交原帖 · Mastodon 与可选镜像 · 18+", isOn: Binding(get: { people.data.allowSocial }, set: { value in
                     if value { confirmSocial = true } else { select(true, social: false) }
                 })).disabled(!people.data.enabled).accessibilityIdentifier("authors.social")
+                Toggle("X 镜像 · nitter.gq", isOn: Binding(get: { people.mirrorEnabled }, set: { value in
+                    if value { confirmMirror = true }
+                    else { people.configure(articles: true, social: true, mirror: false) }
+                })).disabled(!people.data.enabled).accessibilityIdentifier("mirror.toggle")
+                Text("第三方公开 RSS，可能延迟或不可达。关闭社交原帖会同时关闭镜像，清除相关正文。")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
             Text("自动访问所选类别的全部已接入源，网站可见 IP 和请求路径。关注、屏蔽和检索均在本机完成。关闭文章也会关闭社交原帖。")
                 .font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+}
+
+extension View {
+    func mirrorConsent(_ visible: Binding<Bool>, people: PeopleStore) -> some View {
+        alert("开启社交原帖和 X 镜像？", isPresented: visible) {
+            Button("我已满 18 岁，开启镜像") {
+                people.configure(articles: true, social: true, mirror: true)
+                Task { await people.refresh() }
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("将访问 Mastodon 公开账号及 nitter.gq 的 \(people.mirrorCount) 个作者频道，不随关注变化。网站可见 IP 和路径。镜像由第三方提供，未接入 X 官方接口，可能延迟、不完整或含不适宜内容。仅供个人阅读。")
         }
     }
 }
@@ -165,7 +203,10 @@ struct AuthorReport: View {
                     Text(post.platform.name + " · " + post.stamp)
                     Text(post.originalID).textSelection(.enabled)
                     Text(post.link.absoluteString).textSelection(.enabled)
-                    if people.enabled && (!post.platform.social || people.data.allowSocial) {
+                    if post.platform == .mirror {
+                        if let link = post.mirrorLink { Text(link.absoluteString).textSelection(.enabled) }
+                        MirrorLinks(post: post, people: people)
+                    } else if people.enabled && (!post.platform.social || people.data.allowSocial) {
                         Link("访问原站 · 可在原帖菜单举报 ↗", destination: post.link)
                     }
                 }
